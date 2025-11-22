@@ -1,0 +1,38 @@
+- name: Update all packages
+  ansible.builtin.apt:
+    update_cache: yes
+    upgrade: yes
+  become: true
+  become_user: root
+
+- name: Install required tools
+  ansible.builtin.apt:
+    name:
+      - git
+      - cmake
+      - libcurl4-openssl-dev
+    state: present
+
+- name: Ensure llama-cpp repo is cloned
+  ansible.builtin.git:
+    repo: https://github.com/ggml-org/llama.cpp.git
+    dest: /home/zsoltkebel/llama.cpp
+
+- name: Configure llama.cpp build
+  ansible.builtin.command:
+    cmd: cmake -B build
+    chdir: /home/zsoltkebel/llama.cpp
+    creates: /home/zsoltkebel/llama.cpp/build
+
+- name: Build llama.cpp
+  ansible.builtin.command:
+    cmd: cmake --build build --config Release
+    chdir: /home/zsoltkebel/llama.cpp
+    creates: /home/zsoltkebel/llama.cpp/build/bin/llama-cli
+
+- name: Ensure system-wide PATH for llama.cpp is set
+  ansible.builtin.copy:
+    dest: /etc/profile.d/llama-cpp.sh
+    content: 'export PATH="$HOME/llama.cpp/build/bin:$PATH"'
+  become: true
+  become_user: root
