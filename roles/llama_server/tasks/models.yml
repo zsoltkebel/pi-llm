@@ -1,0 +1,9 @@
+- name: Ensure models directory exists
+  ansible.builtin.file:
+    path: /home/zsoltkebel/models
+    state: directory
+
+- name: Download TinyLlama GGUF model
+  ansible.builtin.get_url:
+    url: "https://huggingface.co/TheBloke/TinyLlama-1.1B-Chat-v1.0-GGUF/resolve/main/tinyllama-1.1b-chat-v1.0.Q5_K_M.gguf"
+    dest: /home/zsoltkebel/models/tinyllama-1.1b-chat-v1.0.Q5_K_M.gguf

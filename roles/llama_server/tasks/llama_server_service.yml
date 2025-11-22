@@ -1,0 +1,15 @@
+---
+- name: Ensure systemd service file for llama-server exists
+  ansible.builtin.template:
+    src: llama-server.service.j2
+    dest: /etc/systemd/system/llama-server.service
+  notify:
+    - Reload systemd
+    - Restart llama-server
+  become: true
+  become_user: root
+
+- name: Enable llama-server service
+  ansible.builtin.systemd:
+    name: llama-server.service
+    enabled: yes
